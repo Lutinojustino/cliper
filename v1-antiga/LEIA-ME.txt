@@ -1,0 +1,71 @@
+CLIPER - cortes verticais de lives do YouTube
+
+INSTALAR (Windows 10/11, precisa de internet)
+1. Extraia o ZIP inteiro (clique direito > Extrair tudo).
+2. De dois cliques em "Instalar Cliper.cmd" e responda as perguntas.
+   O instalador coloca Python e ffmpeg (via winget), yt-dlp e demais
+   dependencias em C:\Users\SEU_USUARIO\Cliper e gera o Cliper.exe.
+3. Abra pelo atalho "Cliper" na area de trabalho. A tela abre no navegador.
+
+USAR
+- Cole o link de uma live JA ENCERRADA (ou video) e clique em Cortar.
+- Os cortes ficam em C:\Users\SEU_USUARIO\Cliper\cortes (9:16, 1080x1920).
+- Assista antes de postar e respeite a permissao do streamer.
+- Lives com trava de idade: aba Contas > envie o cookies.txt de uma conta
+  sua, maior de 18 anos e separada da que posta (pode ser banida).
+
+FORMATOS DO CORTE (todos 1080x1920)
+- Padrao: video inteiro com fundo desfocado.
+- Streamer: webcam em cima e gameplay embaixo. A webcam e procurada automaticamente em
+  cada corte (rosto fixo + moldura). "Ver previa do video" mostra onde ele achou; se errar,
+  escolha Webcam > Manual e posicione o retangulo (arraste, ajuste ou use os cantos).
+  Precisa do OpenCV (o instalador instala).
+- Webcam que muda no meio do corte (modo Automatico, caixa "Acompanhar mudancas da webcam" marcada):
+  o Cliper olha o corte inteiro (1 quadro por segundo) e troca o layout sozinho:
+    * webcam em outro lugar -> a webcam e seguida na nova posicao;
+    * sem webcam -> gameplay em tela cheia (inteira com fundo desfocado ou preenchida, conforme a opcao
+      de gameplay escolhida);
+    * so a webcam (rosto grande na tela) -> a webcam ocupa a tela toda, centrada no rosto.
+  Piscadas de ate ~6 s (streamer olhando pro lado) nao contam como webcam sumida, e trechos menores que 2 s
+  nao trocam o layout. No modo Manual o retangulo vale o corte todo (sem acompanhar). Os avisos mostram
+  quando o layout mudou no meio de um corte.
+- Podcast 2 pessoas: metade esquerda do video em cima, direita embaixo.
+- Podcast 1 pessoa: recorte central em 9:16.
+
+LEGENDA (formato Shorts)
+- Marcada por padrao: legenda em caixa alta, palavra por palavra, com a palavra falada
+  em destaque (vermelho, amarelo, verde ou branco). Fica gravada dentro do video.
+- Combine com o formato Streamer (webcam em cima + gameplay embaixo) para o visual do exemplo.
+- Precisa do faster-whisper (o instalador instala). Sem ele o corte sai sem legenda.
+
+TITULO E DESCRICAO (com creditos)
+- Cada corte ganha um titulo curto (tirado da fala, com emoji do tipo de momento) e mais 2
+  opcoes. A descricao traz: creditos ao streamer, link da live no minuto exato do corte
+  (YouTube/Twitch), link do canal, horario do trecho e hashtags (canal, jogo, tipo).
+- Botoes "Copiar titulo" e "Copiar descricao" em cada corte. Revise antes de postar.
+
+TIPOS DE MOMENTO (marque um ou mais; sao estimativas, assista antes de postar)
+- Geral: trechos mais animados (volume).
+- Engracado: explosoes de volume (risada, gritos) + palavras como kkk, haha.
+- Tenso: volume alto e crescente + palavras como cuidado, corre, socorro.
+- Informativo: fala continua e calma + palavras como importante, ou seja, novidade.
+- Com a transcricao (faster-whisper) instalada o Cliper ouve os melhores
+  candidatos e reclassifica pelo texto. Sem ela usa so o audio (menos preciso).
+
+BUSCA EM OUTRAS PLATAFORMAS
+- YouTube funciona sem configurar nada.
+- Twitch e Kick: aba Contas > cole o Client ID e o Secret de um app seu
+  (dev.twitch.tv/console e kick.com/settings/developer).
+- Twitch: a busca acha canais e lives por jogo; "Ver lives encerradas" lista os VODs.
+- Kick: a busca lista lives no ar; para cortar, cole o link do VOD.
+- Qualquer link que o yt-dlp aceite (Facebook, TikTok, Rumble, X...) funciona
+  no campo de link, mas nao tem busca.
+
+OBSERVACOES
+- A primeira transcricao baixa um modelo (~150 MB). O programa funciona sem ela.
+- O .exe e gerado com PyInstaller; alguns antivirus avisam por engano.
+  Se bloquear, libere a pasta Cliper.
+- Com o Cliper aberto, outro usuario do mesmo PC pode acessar a tela dele.
+- Para atualizar: feche o Cliper e rode o instalador de novo.
+- Para desinstalar: apague a pasta Cliper e os atalhos.
+- Postagem automatica no YouTube NAO esta nesta versao (use "Copiar titulo" e "Copiar descricao").

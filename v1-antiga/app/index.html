@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cliper</title>
+<style>
+:root{--bg:#f6f6f8;--card:#fff;--tx:#1c1c22;--mut:#6b6b78;--ac:#6d4aff;--bd:#e2e2ea;--er:#c62828}
+@media(prefers-color-scheme:dark){:root{--bg:#14141a;--card:#1d1d26;--tx:#ececf3;--mut:#9a9aa8;--bd:#2c2c38;--er:#ff7b7b}}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--bd)}
+h1{font-size:20px;margin:0}main{max-width:900px;margin:0 auto;padding:18px}
+nav{display:flex;gap:6px;margin-bottom:16px}
+nav button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx);font:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:110px}
+button.b{padding:9px 14px;border:0;border-radius:7px;background:var(--ac);color:#fff;cursor:pointer;margin-top:10px;margin-right:6px}
+button.s{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ac);width:0}
+.err{color:var(--er);margin-top:8px}.mut{color:var(--mut);font-size:13px}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.clip video{width:100%;max-height:360px;background:#000;border-radius:8px}
+.tag{display:inline-block;background:#ffb300;color:#000;border-radius:5px;padding:1px 6px;font-size:12px}
+.hide{display:none}.live{padding:8px 0;border-top:1px solid var(--bd)}
+.chk label{display:inline-flex;gap:5px;align-items:center;margin:4px 14px 4px 0;color:var(--tx);font-size:14px}.chk input{width:auto}
+select{width:100%;padding:9px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx);font:inherit}
+#pv{position:relative;max-width:560px;aspect-ratio:16/9;background:#2b2b35 center/cover no-repeat;overflow:hidden;border-radius:8px;margin-top:8px;touch-action:none}
+#pvr{position:absolute;border:3px solid #ff3d00;box-shadow:0 0 0 999px rgba(0,0,0,.5);cursor:move}
+.sl{display:flex;gap:8px;align-items:center;font-size:13px}.sl input{padding:0}
+</style></head><body>
+<header><h1>Cliper</h1><button class="b s" style="margin:0" onclick="fechar()">Fechar o programa</button></header>
+<main>
+<nav><button id="t-cortar" class="on" onclick="aba('cortar')">Cortar</button><button id="t-contas" onclick="aba('contas')">Contas</button></nav>
+
+<section id="cortar">
+ <div class="card">
+  <label>Link da live (já encerrada) ou vídeo do YouTube</label>
+  <input id="url" placeholder="https://www.youtube.com/watch?v=...">
+  <div class="row">
+   <div><label>Cortes por tipo</label><input id="n" type="number" value="5" min="1" max="20"></div>
+   <div><label>Duração (segundos)</label><input id="dur" type="number" value="45" min="10" max="180"></div>
+   <div><label>Começar no minuto</label><input id="ini" type="number" value="0" min="0"></div>
+   <div><label>Terminar no minuto (0 = até o fim)</label><input id="fim" type="number" value="0" min="0"></div>
+  </div>
+  <div class="row">
+   <div style="flex:2"><label>Formato do corte</label>
+    <select id="layout" onchange="layoutUI()">
+     <option value="streamer">Streamer: webcam em cima + gameplay embaixo (acha a webcam sozinho)</option>
+     <option value="padrao">Padrão: vídeo inteiro com fundo desfocado</option>
+     <option value="podcast_duo">Podcast: 2 pessoas (esquerda em cima, direita embaixo)</option>
+     <option value="podcast_solo">Podcast: 1 pessoa (centro da imagem)</option>
+    </select></div>
+   <div style="flex:2"><label>Tipo de momento (marque um ou mais)</label>
+    <div class="chk" id="tipos">
+     <label><input type="checkbox" value="geral" checked> Geral (mais animado)</label>
+     <label><input type="checkbox" value="engracado"> Engraçado</label>
+     <label><input type="checkbox" value="tenso"> Tenso</label>
+     <label><input type="checkbox" value="informativo"> Informativo</label>
+    </div></div>
+  </div>
+  <div class="row" style="align-items:flex-end">
+   <div style="flex:1;min-width:170px"><label style="display:flex;gap:6px;align-items:center;color:var(--tx)"><input id="leg" type="checkbox" checked style="width:auto" onchange="salvar()"> Legendar (palavra por palavra)</label></div>
+   <div><label>Posição da legenda</label><select id="legpos" onchange="salvar()"><option value="baixo">Embaixo (como no exemplo)</option><option value="meio">No meio</option><option value="topo">No topo</option></select></div>
+   <div><label>Cor da palavra falada</label><select id="legcor" onchange="salvar()"><option value="vermelho">Vermelho</option><option value="amarelo">Amarelo</option><option value="verde">Verde</option><option value="branco">Branco</option></select></div>
+   <div><label>Palavras por vez</label><select id="legn" onchange="salvar()"><option>2</option><option selected>3</option><option>4</option></select></div>
+  </div>
+  <div class="mut">A legenda usa a transcrição (faster-whisper) e fica gravada dentro do vídeo.</div>
+  <div id="camBox" class="hide">
+   <div class="row" style="align-items:flex-end"><div style="flex:1;min-width:220px"><label>Webcam</label><select id="cammodo" onchange="salvar()"><option value="auto">Automática (o Cliper procura em cada corte)</option><option value="manual">Manual (usar o retângulo abaixo)</option></select></div></div>
+   <label>Onde está a webcam no vídeo original? Com "Ver prévia" o Cliper já marca sozinho; se errar, arraste o retângulo ou use os controles. No modo manual é essa posição que vale o corte todo; no automático ela só entra se a webcam não for encontrada.</label>
+   <label style="display:block;margin:6px 0"><input type="checkbox" id="camdin" checked onchange="salvar()"> Acompanhar mudanças da webcam no meio do corte (só no modo automático): se ela trocar de lugar, o Cliper segue; se sumir, a gameplay vai em tela cheia; se ficar só a webcam, ela ocupa a tela toda.</label>
+   <div class="row">
+    <div><button class="b s" style="margin:0" onclick="preset('tl')">↖ Topo esq.</button> <button class="b s" style="margin:0" onclick="preset('tr')">↗ Topo dir.</button> <button class="b s" style="margin:0" onclick="preset('bl')">↙ Baixo esq.</button> <button class="b s" style="margin:0" onclick="preset('br')">↘ Baixo dir.</button></div>
+   </div>
+   <div class="row">
+    <div class="sl">Largura <input id="cw" type="range" min="8" max="60" oninput="camIn()"><span id="cwv"></span></div>
+    <div class="sl">Altura <input id="ch" type="range" min="8" max="60" oninput="camIn()"><span id="chv"></span></div>
+    <div><select id="jogo" onchange="salvar()"><option value="inteira">Gameplay inteira (fundo desfocado)</option><option value="preencher">Gameplay preenchida (corta as laterais)</option></select></div>
+   </div>
+   <div class="row" style="align-items:flex-end">
+    <div style="flex:0 0 150px"><label>Prévia no minuto</label><input id="pvmin" type="number" value="5" min="0"></div>
+    <div style="flex:0"><button class="b s" style="margin:0" onclick="previa()">Ver prévia do vídeo</button></div>
+   </div>
+   <div id="pv"><div id="pvr"></div></div>
+   <div id="pverr" class="err"></div>
+  </div>
+  <button class="b" id="go" onclick="cortar()">Cortar</button>
+  </div>
+ <div class="card">
+  <label>Procurar vídeos e lives por assunto (jogo, streamer, tema...)</label>
+  <div class="row"><div style="flex:3"><input id="q" placeholder="Ex.: Minecraft, futebol, Fortnite, podcast" onkeydown="if(event.key==='Enter')buscar()"></div>
+  <div style="flex:1"><select id="pl" style="width:100%;padding:9px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx)"><option value="todas">Todas as plataformas</option><option value="youtube">YouTube</option><option value="twitch">Twitch</option><option value="kick">Kick</option></select></div>
+  <div style="flex:0"><button class="b" style="margin:0" onclick="buscar()">Buscar</button></div></div>
+  <label style="display:flex;gap:6px;align-items:center"><input id="sl" type="checkbox" checked style="width:auto"> Priorizar lives (acrescenta "live" na busca)</label>
+  <div class="mut">Qualquer link que o yt-dlp aceite também funciona no campo de link acima (Twitch, Kick, Facebook, TikTok, Rumble, X e outros), mesmo sem busca.</div>
+  <div id="achados"></div>
+ </div>
+ <div class="card">
+  <div id="prog" class="hide"><div id="etapa" class="mut"></div><div class="bar"><i id="pct"></i></div></div>
+  <div id="aviso" class="mut" style="color:#ef6c00"></div><div id="erro" class="err"></div>
+ </div>
+ <div style="display:flex;justify-content:space-between;align-items:center"><h3>Cortes prontos</h3><button class="b s" style="margin:0" onclick="api('/api/abrir',{})">Abrir pasta</button></div>
+ <div id="clips" class="clips"></div>
+</section>
+
+<section id="contas" class="hide">
+ <div class="card">
+  <h3 style="margin-top:0">Conta para lives com trava de idade</h3>
+  <p class="mut">O Cliper tenta sem login primeiro e só usa a conta se o YouTube recusar por idade. Use uma conta sua, de maior de 18 anos, separada da que você usa para postar. Exporte o <b>cookies.txt</b> do navegador (extensão tipo "Get cookies.txt LOCALLY") e envie aqui. Só as linhas do YouTube/Google são guardadas.</p>
+  <input type="file" id="cf" accept=".txt">
+  <button class="b" onclick="enviarCookies()">Enviar cookies.txt</button>
+  <button class="b s" onclick="api('/api/cookies/remover',{}).then(()=>st())">Remover conta</button>
+  <div id="cstat" class="mut" style="margin-top:8px"></div>
+  <div id="cerr" class="err"></div>
+ </div>
+<div class="card">
+  <h3 style="margin-top:0">Chaves para buscar na Twitch e na Kick</h3>
+  <p class="mut">A busca nessas plataformas usa as APIs oficiais, com um app seu (gratuito). Twitch: dev.twitch.tv/console, "Registrar seu aplicativo". Kick: kick.com/settings/developer. Cole o Client ID e o Client Secret. As chaves ficam só neste PC, em texto simples, na pasta do Cliper. Para baixar vídeos não é preciso chave.</p>
+  <div id="apis"></div>
+  <div id="aerr" class="err"></div>
+ </div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(p,b){const r=await fetch(p,{method:'POST',headers:{'X-Cliper':'1','Content-Type':'application/json'},body:JSON.stringify(b||{})});const j=await r.json();if(j.erro)throw new Error(j.erro);return j}
+function aba(a){for(const x of['cortar','contas']){$(x).classList.toggle('hide',x!==a);$('t-'+x).classList.toggle('on',x===a)}}
+const TL={geral:'Geral',engracado:'Engraçado',tenso:'Tenso',informativo:'Informativo'};
+let CAM={x:.76,y:.69,w:.22,h:.29};
+function tipos(){return [...document.querySelectorAll('#tipos input:checked')].map(e=>e.value)}
+function salvar(){try{localStorage.setItem('cliper',JSON.stringify({cam:CAM,layout:$('layout').value,jogo:$('jogo').value,tipos:tipos(),leg:$('leg').checked,legpos:$('legpos').value,legcor:$('legcor').value,legn:$('legn').value,cammodo:$('cammodo').value,camdin:$('camdin').checked}))}catch(e){}}
+function desenhar(){const r=$('pvr').style;r.left=CAM.x*100+'%';r.top=CAM.y*100+'%';r.width=CAM.w*100+'%';r.height=CAM.h*100+'%';$('cw').value=CAM.w*100;$('ch').value=CAM.h*100;$('cwv').textContent=Math.round(CAM.w*100)+'%';$('chv').textContent=Math.round(CAM.h*100)+'%'}
+function ajustar(){CAM.x=Math.max(0,Math.min(1-CAM.w,CAM.x));CAM.y=Math.max(0,Math.min(1-CAM.h,CAM.y));desenhar();salvar()}
+function camIn(){CAM.w=$('cw').value/100;CAM.h=$('ch').value/100;ajustar()}
+function preset(p){const m=.02;CAM.x=p[1]==='l'?m:1-CAM.w-m;CAM.y=p[0]==='t'?m*1.5:1-CAM.h-m*1.5;ajustar()}
+function layoutUI(){$('camBox').classList.toggle('hide',$('layout').value!=='streamer');salvar()}
+async function previa(){$('pverr').textContent='Baixando um trecho para a prévia...';try{const r=await fetch('/api/previa?url='+encodeURIComponent($('url').value)+'&min='+$('pvmin').value);const j=await r.json();if(j.erro)throw new Error(j.erro);$('pv').style.backgroundImage=`url(${j.img})`;if(j.cam){CAM=j.cam;ajustar();$('pverr').textContent='Webcam encontrada automaticamente (confira o retângulo vermelho).'}else{$('pverr').textContent='Não achei a webcam nesse trecho. Tente outro minuto ou posicione o retângulo à mão.'}}catch(e){$('pverr').textContent=e.message}}
+(()=>{let d=null;const pv=$('pv'),r=$('pvr');r.addEventListener('pointerdown',e=>{d={px:e.clientX,py:e.clientY,x:CAM.x,y:CAM.y};r.setPointerCapture(e.pointerId)});
+ r.addEventListener('pointermove',e=>{if(!d)return;const b=pv.getBoundingClientRect();CAM.x=d.x+(e.clientX-d.px)/b.width;CAM.y=d.y+(e.clientY-d.py)/b.height;ajustar()});
+ r.addEventListener('pointerup',()=>d=null)})();
+try{const s=JSON.parse(localStorage.getItem('cliper')||'null');if(s){CAM=s.cam||CAM;$('layout').value=s.layout||'padrao';$('jogo').value=s.jogo||'inteira';$('leg').checked=s.leg!==false;$('legpos').value=s.legpos||'baixo';$('legcor').value=s.legcor||'vermelho';$('legn').value=s.legn||'3';$('cammodo').value=s.cammodo||'auto';$('camdin').checked=s.camdin!==false;document.querySelectorAll('#tipos input').forEach(e=>e.checked=(s.tipos||['geral']).includes(e.value))}}catch(e){}
+document.querySelectorAll('#tipos input').forEach(e=>e.onchange=salvar);layoutUI();desenhar();
+async function cortar(){$('erro').textContent='';const t=tipos();if(!t.length){$('erro').textContent='Marque pelo menos um tipo de momento.';return}
+ try{await api('/api/cortar',{url:$('url').value,n:+$('n').value,dur:+$('dur').value,ini:+$('ini').value*60,fim:+$('fim').value*60,layout:$('layout').value,tipos:t,cam:CAM,jogo:$('jogo').value,legenda:$('leg').checked,leg_pos:$('legpos').value,leg_cor:$('legcor').value,leg_n:+$('legn').value,cam_auto:$('cammodo').value==='auto',cam_dinamica:$('camdin').checked});st()}catch(e){$('erro').textContent=e.message}}
+const PL={youtube:'YouTube',twitch:'Twitch',kick:'Kick'};
+function linha(i,k){const st=i.status==='is_live'?'<span class="tag" style="background:#e53935;color:#fff">no ar</span>':(i.status==='vod'?'<span class="tag" style="background:#43a047;color:#fff">encerrada</span>':'');
+ return `<div class="live"><span class="tag" style="background:var(--bd);color:var(--tx)">${PL[i.plataforma]||''}</span> ${st} <b>${esc(i.titulo)}</b> <span class="mut">${esc(i.canal||'')}${i.categoria?' · '+esc(i.categoria):''}${i.duracao?' · '+esc(i.duracao):''}</span><br>${i.status==='is_live'?'<span class="mut">Ainda no ar: só dá para cortar depois que terminar.</span><br>':''}${i.plataforma==='kick'?'<span class="mut">Kick: para cortar, cole o link do VOD (kick.com/canal/videos/...).</span><br>':''}<button class="b s" onclick="usar(${k})">Usar este link</button>${i.vods?`<button class="b s" onclick="vods(${k})">Ver lives encerradas (VODs)</button>`:''}<div id="v${k}"></div></div>`}
+async function buscar(){const q=$('q').value.trim();if(!q){$('achados').textContent='Digite um assunto.';return}$('achados').textContent='Buscando...';$('erro').textContent='';
+ try{const r=await fetch('/api/buscar?q='+encodeURIComponent(q)+'&p='+$('pl').value+'&lives='+($('sl').checked?1:0));const j=await r.json();if(j.erro)throw new Error(j.erro);
+ window._it=j.itens;$('achados').innerHTML=(j.avisos||[]).map(a=>`<div class="mut">${esc(a)}</div>`).join('')+(j.itens.map(linha).join('')||'Nada encontrado.')}catch(e){$('achados').textContent='';$('erro').textContent=e.message}}
+async function vods(k){const it=window._it[k],box=$('v'+k);box.textContent='Buscando...';try{const r=await fetch('/api/vods?p='+it.plataforma+'&id='+encodeURIComponent(it.id));const j=await r.json();if(j.erro)throw new Error(j.erro);
+ const base=window._it.length;window._it.push(...j.itens);box.innerHTML=j.itens.map((v,n)=>linha(v,base+n)).join('')||'<span class="mut">Sem VODs disponíveis.</span>'}catch(e){box.textContent=e.message}}
+function usar(k){$('url').value=window._it[k].url;$('achados').innerHTML='';window.scrollTo(0,0)}
+function apiBox(p,nome,ok){return `<div class="live"><b>${nome}</b> <span class="mut">${ok?'(chaves cadastradas)':'(sem chaves)'}</span><div class="row"><div><input id="${p}-id" placeholder="Client ID"></div><div><input id="${p}-sec" type="password" placeholder="Client Secret"></div></div><button class="b" onclick="salvarApi('${p}')">Salvar</button><button class="b s" onclick="removerApi('${p}')">Remover</button></div>`}
+async function salvarApi(p){$('aerr').textContent='';try{await api('/api/apis',{plat:p,id:$(p+'-id').value,secret:$(p+'-sec').value});apisSig='';st()}catch(e){$('aerr').textContent=e.message}}
+async function removerApi(p){await api('/api/apis/remover',{plat:p});apisSig='';st()}
+let apisSig='';
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+async function enviarCookies(){$('cerr').textContent='';const f=$('cf').files[0];if(!f){$('cerr').textContent='Escolha o arquivo.';return}try{await api('/api/cookies',{texto:await f.text()});st()}catch(e){$('cerr').textContent=e.message}}
+async function fechar(){try{await api('/api/fechar');document.body.innerHTML='<p style="padding:40px">Cliper fechado. Pode fechar esta aba.</p>'}catch(e){alert(e.message)}}
+function copiar(i,k,j){const c=window._cl[i];const t=k==='t'?(j!==undefined?c.titulos[j]:c.titulo):k==='d'?(c.descricao||c.legenda):c.legenda;navigator.clipboard.writeText(t);alert({t:'Título copiado.',d:'Descrição copiada.',a:'Título e descrição copiados.'}[k])}
+let sig='';
+async function st(){try{const r=await fetch('/api/status');const j=await r.json();const J=j.job;
+ $('go').disabled=J.ativo;$('prog').classList.toggle('hide',!J.ativo);$('etapa').textContent=J.etapa;$('pct').style.width=J.pct+'%';
+ $('erro').textContent=J.erro||'';$('aviso').textContent=J.aviso||'';
+ const as=JSON.stringify(j.apis);if(as!==apisSig){apisSig=as;$('apis').innerHTML=apiBox('twitch','Twitch',j.apis.twitch)+apiBox('kick','Kick',j.apis.kick)}
+ $('cstat').textContent=j.cookies?'Conta de download: cadastrada.':'Conta de download: nenhuma.';
+ const s=JSON.stringify(j.cortes);if(s!==sig){sig=s;window._cl=j.cortes;
+  $('clips').innerHTML=j.cortes.map((c,i)=>`<div class="card clip"><video controls preload="metadata" src="${c.url}"></video><div><b>${esc(c.titulo)}</b></div><div class="mut">${c.inicio} – ${c.fim}</div>${c.tipo&&c.tipo!=='geral'?`<div class="tag" style="background:var(--ac);color:#fff">${TL[c.tipo]}</div> `:''}${c.legendado?'<div class="tag" style="background:#43a047;color:#fff">Legendado</div> ':''}${c.idade?'<div class="tag">Live com trava de idade: assista antes de postar</div>':''}<details style="margin-top:6px"><summary class="mut">Título e descrição (com créditos)</summary><div class="mut" style="margin-top:6px">Outros títulos (clique para copiar):</div>${(c.titulos||[]).map((t,j)=>`<div><a href="#" onclick="copiar(${i},'t',${j});return false">${esc(t)}</a></div>`).join('')}<pre style="white-space:pre-wrap;font:13px system-ui;margin:8px 0 0">${esc(c.descricao||'')}</pre></details><button class="b s" onclick="copiar(${i},'t')">Copiar título</button><button class="b s" onclick="copiar(${i},'d')">Copiar descrição</button></div>`).join('')||'<p class="mut">Nenhum corte ainda.</p>'}
+}catch(e){}}
+setInterval(st,1500);st();
+</script></body></html>
