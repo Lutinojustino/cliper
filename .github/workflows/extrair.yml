@@ -1,0 +1,33 @@
+name: Extrair pacote do Cliper
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extrair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair e commitar o conteúdo
+        run: |
+          mkdir -p /tmp/cliper-pacote
+          unzip -o cliper-repo.zip -d /tmp/cliper-pacote
+          if [ -f /tmp/cliper-pacote/README.md ]; then
+            SRC=/tmp/cliper-pacote
+          else
+            SRC=$(find /tmp/cliper-pacote -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          fi
+          cp -a "$SRC"/. .
+          rm -f cliper-repo.zip
+          rm -f .github/workflows/extrair.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Adiciona Cliper v1 (licença MIT)"
+          git push
